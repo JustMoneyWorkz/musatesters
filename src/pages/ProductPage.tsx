@@ -1,0 +1,246 @@
+import { useState } from 'react'
+import { motion } from 'framer-motion'
+import { HugeiconsIcon } from '@hugeicons/react'
+import {
+  FavouriteIcon,
+  Share01Icon,
+  ArrowLeft01Icon,
+  ShoppingBasket01Icon,
+  MinusSignIcon,
+  PlusSignIcon,
+  StarIcon,
+  DeliveryBox01Icon,
+  Location01Icon,
+} from '@hugeicons/core-free-icons'
+import { Product } from '../components/ProductCard'
+
+interface ProductPageProps {
+  product: Product
+  onClose: () => void
+  onAddToCart: (id: string) => void
+}
+
+const NUTRITION = [
+  { value: '41 ккал', label: 'Калории' },
+  { value: '0.4 г',   label: 'Жиры' },
+  { value: '2.4 г',   label: 'Клетчатка' },
+  { value: 'Спелый',  label: 'Зрелость' },
+]
+
+export default function ProductPage({ product, onClose, onAddToCart }: ProductPageProps) {
+  const [isFavorite, setIsFavorite] = useState(false)
+  const [qty, setQty] = useState(1)
+
+  const increment = () => setQty(q => q + 1)
+  const decrement = () => setQty(q => Math.max(1, q - 1))
+
+  return (
+    <div className="flex flex-col min-h-screen bg-background pb-[110px]">
+
+      {/* Top bar */}
+      <motion.div
+        initial={{ opacity: 0, y: -8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+        className="flex items-center justify-between px-5 pt-6 pb-4"
+      >
+        <motion.button
+          onClick={onClose}
+          className="w-10 h-10 rounded-full bg-muted flex items-center justify-center"
+          whileTap={{ scale: 0.88 }}
+          aria-label="Назад"
+        >
+          <HugeiconsIcon icon={ArrowLeft01Icon} size={20} color="#09090b" />
+        </motion.button>
+        <h1 className="text-lg font-bold text-foreground tracking-tighter">Товар</h1>
+        <motion.button
+          className="w-10 h-10 rounded-full bg-muted flex items-center justify-center"
+          whileTap={{ scale: 0.88 }}
+          aria-label="Поделиться"
+        >
+          <HugeiconsIcon icon={Share01Icon} size={18} color="#09090b" />
+        </motion.button>
+      </motion.div>
+
+      <div className="px-5 flex flex-col gap-4">
+
+        {/* Hero card */}
+        <motion.section
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.05 }}
+          className="rounded-[28px] p-5 flex flex-col gap-4 relative overflow-hidden"
+          style={{ background: 'linear-gradient(135deg, #09090b 0%, #27272a 100%)' }}
+        >
+          <div
+            className="absolute w-44 h-44 rounded-full pointer-events-none"
+            style={{ right: -52, top: -60, background: 'radial-gradient(circle, rgba(255,255,255,0.10) 0%, transparent 72%)' }}
+          />
+
+          <div className="flex items-start justify-between gap-3 relative z-10">
+            <div className="flex-1 min-w-0">
+              <p className="text-[13px] font-medium mb-1.5" style={{ color: 'rgba(255,255,255,0.72)' }}>Сегодня утром собрано</p>
+              <h2 className="text-2xl font-bold text-white tracking-tighter max-w-[180px] leading-tight">{product.title}</h2>
+              <p className="text-[14px] font-medium mt-1" style={{ color: 'rgba(255,255,255,0.55)' }}>{product.weight}</p>
+            </div>
+            <motion.button
+              onClick={() => setIsFavorite(v => !v)}
+              className="w-12 h-12 rounded-[16px] flex items-center justify-center shrink-0"
+              style={{ background: 'rgba(255,255,255,0.10)' }}
+              whileTap={{ scale: 0.88 }}
+              aria-label="В избранное"
+            >
+              <HugeiconsIcon
+                icon={FavouriteIcon}
+                size={20}
+                color={isFavorite ? '#f87171' : 'rgba(255,255,255,0.80)'}
+              />
+            </motion.button>
+          </div>
+
+          <div
+            className="w-full h-[188px] rounded-2xl flex items-center justify-center relative z-10 overflow-hidden"
+            style={{ background: 'rgba(255,255,255,0.08)' }}
+          >
+            <img src={product.imageSrc} alt={product.title} className="w-full h-full object-cover" />
+          </div>
+
+          <div className="grid grid-cols-3 gap-2 relative z-10">
+            {[
+              { icon: StarIcon,        value: '4.9',         label: 'Рейтинг' },
+              { icon: DeliveryBox01Icon, value: product.weight, label: 'Фасовка' },
+              { icon: Location01Icon,  value: 'Ферма',       label: 'Происхождение' },
+            ].map(({ icon, value, label }) => (
+              <div key={label} className="rounded-2xl py-3 px-2 text-center" style={{ background: 'rgba(255,255,255,0.10)' }}>
+                <HugeiconsIcon icon={icon} size={14} color="rgba(255,255,255,0.72)" className="mx-auto mb-1" />
+                <p className="text-[13px] font-bold text-white leading-tight">{value}</p>
+                <p className="text-[11px] font-medium mt-0.5" style={{ color: 'rgba(255,255,255,0.55)' }}>{label}</p>
+              </div>
+            ))}
+          </div>
+        </motion.section>
+
+        {/* Info card */}
+        <motion.section
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, delay: 0.12 }}
+          className="rounded-[28px] p-5 bg-muted flex flex-col gap-4"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex-1 min-w-0">
+              <h3 className="text-[22px] font-bold text-foreground tracking-tighter leading-tight">{product.title}</h3>
+              <p className="text-[14px] font-medium text-muted-foreground mt-1">{product.weight} · свежие</p>
+            </div>
+            <div className="bg-card rounded-[16px] px-4 py-2.5 shrink-0">
+              <p className="text-[18px] font-bold leading-none" style={{ color: '#2e8b57' }}>{product.price} ₽</p>
+              {product.oldPrice && (
+                <p className="text-[12px] line-through text-muted-foreground mt-0.5 text-center">{product.oldPrice} ₽</p>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <span className="text-[12px] font-bold px-3 py-1.5 rounded-full" style={{ background: 'rgba(46,139,87,0.12)', color: '#2e8b57' }}>
+              Бестселлер
+            </span>
+            <span className="text-[12px] font-bold px-3 py-1.5 rounded-full bg-card text-foreground">Витамин C</span>
+            <span className="text-[12px] font-bold px-3 py-1.5 rounded-full bg-card text-foreground">Органик</span>
+          </div>
+
+          <p className="text-[14px] leading-relaxed text-muted-foreground">
+            Свежие продукты с фермерских хозяйств, выращенные без применения химических удобрений. Идеально подходят для здорового питания, смузи и приготовления вкусных блюд.
+          </p>
+
+          <div className="grid grid-cols-2 gap-2">
+            {NUTRITION.map((n) => (
+              <div key={n.label} className="bg-card rounded-[16px] px-4 py-3 flex flex-col gap-0.5">
+                <p className="text-[15px] font-bold text-foreground">{n.value}</p>
+                <p className="text-[12px] font-medium text-muted-foreground">{n.label}</p>
+              </div>
+            ))}
+          </div>
+        </motion.section>
+
+        {/* Recipe suggestion card */}
+        <motion.button
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, delay: 0.18 }}
+          whileTap={{ scale: 0.97 }}
+          className="w-full rounded-[28px] p-5 flex items-center justify-between gap-4 text-left"
+          style={{ background: 'linear-gradient(135deg, #0b7a43 0%, #2e8b57 100%)' }}
+        >
+          <div className="flex-1 min-w-0">
+            <p className="text-[13px] font-medium mb-1.5" style={{ color: 'rgba(255,255,255,0.72)' }}>Идеи для приготовления</p>
+            <h3 className="text-[19px] font-bold text-white tracking-tighter mb-2">Рецепты с этим товаром</h3>
+            <p className="text-[14px] font-medium" style={{ color: 'rgba(255,255,255,0.80)' }}>Смузи, салаты и горячие блюда</p>
+          </div>
+          <div className="shrink-0 rounded-[18px] px-4 py-2.5 text-sm font-bold text-white" style={{ background: 'rgba(255,255,255,0.14)' }}>
+            2 рецепта
+          </div>
+        </motion.button>
+
+        {/* Cart panel */}
+        <motion.section
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, delay: 0.22 }}
+          className="rounded-[28px] p-5 bg-muted flex flex-col gap-4"
+        >
+          <div>
+            <h2 className="text-[22px] font-bold text-foreground tracking-tighter">В корзину</h2>
+            <p className="text-[15px] font-medium text-muted-foreground mt-1">Выберите количество товара</p>
+          </div>
+
+          <div className="bg-card rounded-[20px] px-4 py-3.5 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <HugeiconsIcon icon={ShoppingBasket01Icon} size={20} color="#2e8b57" />
+              <p className="text-[15px] font-bold text-foreground">Количество</p>
+            </div>
+            <div className="flex items-center gap-2 rounded-full bg-muted px-1 py-1">
+              <motion.button
+                onClick={decrement}
+                className="w-8 h-8 rounded-full bg-card flex items-center justify-center"
+                whileTap={{ scale: 0.82 }}
+                aria-label="Уменьшить"
+              >
+                <HugeiconsIcon icon={MinusSignIcon} size={14} color="#09090b" strokeWidth={2.5} />
+              </motion.button>
+              <span className="min-w-[22px] text-center text-[15px] font-bold text-foreground">{qty}</span>
+              <motion.button
+                onClick={increment}
+                className="w-8 h-8 rounded-full bg-card flex items-center justify-center"
+                whileTap={{ scale: 0.82 }}
+                aria-label="Увеличить"
+              >
+                <HugeiconsIcon icon={PlusSignIcon} size={14} color="#09090b" strokeWidth={2.5} />
+              </motion.button>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between">
+            <span className="text-[15px] font-medium text-muted-foreground">Цена за штуку</span>
+            <span className="text-[15px] font-bold text-foreground">{product.price} ₽</span>
+          </div>
+          <div className="flex items-center justify-between pt-1 border-t border-muted-foreground/10">
+            <span className="text-[15px] font-bold text-foreground">Выбрано {qty} шт.</span>
+            <span className="text-[15px] font-bold" style={{ color: '#2e8b57' }}>{product.price * qty} ₽</span>
+          </div>
+
+          <motion.button
+            onClick={() => onAddToCart(product.id)}
+            whileTap={{ scale: 0.97 }}
+            className="h-14 rounded-[20px] bg-foreground flex items-center justify-between px-5 w-full"
+          >
+            <span className="text-base font-bold text-white">Добавить в корзину</span>
+            <span className="rounded-2xl px-3 py-2.5 text-[14px] font-bold text-white leading-none" style={{ background: 'rgba(255,255,255,0.12)' }}>
+              {product.price * qty} ₽
+            </span>
+          </motion.button>
+        </motion.section>
+
+      </div>
+    </div>
+  )
+}
